@@ -1,4 +1,4 @@
-\import performance from "./performance.json";
+import performance from "./performance.json";
 
 function Performance() {
   return (

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import "./App.css";
-
+import About from "./About";
 import Performance from "./Performance";
 function App() {
 
@@ -187,6 +187,9 @@ function App() {
           </section>
 
         )}
+      
+        <Performance />
+<About />
 
         <footer>
           Educational prototype only. Use sample data.

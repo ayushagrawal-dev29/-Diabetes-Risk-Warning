@@ -1,6 +1,7 @@
 import { useState } from "react";
 import "./App.css";
 
+import Performance from "./Performance";
 function App() {
 
   const fields = {

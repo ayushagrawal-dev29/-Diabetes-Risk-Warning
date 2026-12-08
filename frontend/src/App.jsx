@@ -1,6 +1,6 @@
 import { useState } from "react";
 import "./App.css";
-import About from "./About";
+import About from "./About.jsx";
 import Performance from "./Performance";
 function App() {
 

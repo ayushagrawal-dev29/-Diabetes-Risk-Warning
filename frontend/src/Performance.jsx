@@ -1,4 +1,4 @@
-import performance from "./performance.json";
+\import performance from "./performance.json";
 
 function Performance() {
   return (
@@ -6,8 +6,9 @@ function Performance() {
 
       <h2>Model Performance Analysis</h2>
 
-      <div className="stats-grid">
+      <p>Evaluation of GNB and ANN on test data.</p>
 
+      <div className="stats-grid">
         <div className="stat-card">
           <h2>{performance.dataset_size}</h2>
           <p>Total Records</p>
@@ -22,15 +23,12 @@ function Performance() {
           <h2>{performance.testing_size}</h2>
           <p>Testing Records</p>
         </div>
-
       </div>
 
       <div className="model-grid">
 
         {performance.metrics.map((model) => (
-
-          <div className="model-card"
-               key={model.Algorithm}>
+          <div className="model-card" key={model.Algorithm}>
 
             <h3>
               {model.Algorithm === "GNB"
@@ -41,21 +39,13 @@ function Performance() {
             {Object.entries(model)
               .filter(([key]) => key !== "Algorithm")
               .map(([key, value]) => (
-
                 <div className="metric" key={key}>
-
-                  <p>
-                    {key}: {(value * 100).toFixed(2)}%
-                  </p>
-
+                  <p>{key}: {(value * 100).toFixed(2)}%</p>
                   <progress value={value} max="1" />
-
                 </div>
-
               ))}
 
           </div>
-
         ))}
 
       </div>
@@ -95,13 +85,10 @@ function Performance() {
               </div>
 
             </div>
-
           </div>
-
         ))}
 
       </div>
-
     </section>
   );
 }

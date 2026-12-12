@@ -31,6 +31,23 @@ function About() {
         </div>
 
       </div>
+      <h3>Dataset Information</h3>
+
+<p>
+  The project uses a 5,000-record sample from
+  the Diabetes Prediction Dataset.
+  4,000 records are used for training and
+  1,000 records for testing.
+</p>
+
+<h3>Data Preprocessing</h3>
+
+<p>
+  One-Hot Encoding, StandardScaler and
+  SimpleImputer are used to prepare data
+  for Gaussian Naive Bayes and Artificial
+  Neural Network models.
+</p>
 
       <h3>Technology Stack</h3>
 

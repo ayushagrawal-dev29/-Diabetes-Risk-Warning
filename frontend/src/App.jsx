@@ -1,44 +1,64 @@
 import { useState } from "react";
-import "./App.css";
+import Performance from "./Performance.jsx";
 import About from "./About.jsx";
-import Performance from "./Performance";
+import "./App.css";
+
+const initialData = {
+  gender: "Female",
+  age: "",
+  hypertension: "0",
+  heart_disease: "0",
+  smoking_history: "never",
+  bmi: "",
+  HbA1c_level: "",
+  blood_glucose_level: ""
+};
+
 function App() {
 
-  const fields = {
-    Pregnancies: "Number of Pregnancies",
-    Glucose: "Glucose Level",
-    BloodPressure: "Blood Pressure",
-    SkinThickness: "Skin Thickness",
-    Insulin: "Insulin Level",
-    BMI: "Body Mass Index",
-    DiabetesPedigreeFunction: "Diabetes Pedigree Function",
-    Age: "Age"
-  };
-
-  const [form, setForm] = useState({
-    Pregnancies: "",
-    Glucose: "",
-    BloodPressure: "",
-    SkinThickness: "",
-    Insulin: "",
-    BMI: "",
-    DiabetesPedigreeFunction: "",
-    Age: ""
-  });
-
+  const [form, setForm] = useState(initialData);
   const [result, setResult] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
-  function handleChange(e) {
+  const API_URL = import.meta.env.VITE_API_URL;
+
+  // Handle input changes
+  const handleChange = (e) => {
     setForm({
       ...form,
       [e.target.name]: e.target.value
     });
-  }
+    setResult(null);
+    setError("");
+  };
 
-  async function handleSubmit(e) {
+  // Load sample patient data
+  const loadSample = () => {
+    setForm({
+      gender: "Female",
+      age: "55",
+      hypertension: "1",
+      heart_disease: "0",
+      smoking_history: "never",
+      bmi: "32.5",
+      HbA1c_level: "7.5",
+      blood_glucose_level: "220"
+    });
 
+    setResult(null);
+    setError("");
+  };
+
+  // Reset form
+  const resetForm = () => {
+    setForm(initialData);
+    setResult(null);
+    setError("");
+  };
+
+  // Send data to Flask backend
+  const handleSubmit = async (e) => {
     e.preventDefault();
 
     setLoading(true);
@@ -48,12 +68,14 @@ function App() {
     try {
 
       const response = await fetch(
-        `${import.meta.env.VITE_API_URL}/predict`,
+        `${API_URL}/predict`,
         {
           method: "POST",
+
           headers: {
             "Content-Type": "application/json"
           },
+
           body: JSON.stringify(form)
         }
       );
@@ -61,94 +83,226 @@ function App() {
       const data = await response.json();
 
       if (!response.ok) {
-        throw new Error(data.error || "Prediction failed");
+        throw new Error(
+          data.error || "Prediction failed"
+        );
       }
 
       setResult(data);
 
     } catch (err) {
       setError(err.message);
+
     } finally {
       setLoading(false);
     }
-  }
-
-  function loadSample() {
-    setForm({
-      Pregnancies: 2,
-      Glucose: 145,
-      BloodPressure: 80,
-      SkinThickness: 25,
-      Insulin: 110,
-      BMI: 32.5,
-      DiabetesPedigreeFunction: 0.45,
-      Age: 45
-    });
-
-    setResult(null);
-    setError("");
-  }
+  };
 
   return (
-    <>
-      <nav>
-        <h2>PredictX</h2>
-        <span>AI Healthcare</span>
-      </nav>
+    <div className="app-container">
 
-      <main className="container">
+      <header className="header">
 
-        <h1>Diabetes Risk Warning</h1>
+        <h1>PredictX 2.0</h1>
 
-        <p className="subtitle">
-          Powered by Gaussian Naive Bayes and
-          Artificial Neural Network
+        <p>AI-Powered Diabetes Risk Warning System</p>
+
+        <nav>
+          <a href="#home">Home</a>
+          <a href="#prediction">Prediction</a>
+          <a href="#performance">Performance</a>
+          <a href="#about">About</a>
+        </nav>
+
+      </header>
+
+      <section className="hero" id="home">
+
+        <h1>Diabetes Risk Warning System</h1>
+
+        <p>
+          Machine learning classification using
+          Gaussian Naive Bayes and Artificial Neural
+          Network, trained and evaluated using a
+          dataset of 5,000 records.
         </p>
 
-        <button
-          className="sample-btn"
-          type="button"
-          onClick={loadSample}
-        >
-          Load Sample Data
-        </button>
+        <div className="stats-grid">
+
+          <div className="stat-card">
+            <h2>5,000</h2>
+            <p>Dataset Records</p>
+          </div>
+
+          <div className="stat-card">
+            <h2>2</h2>
+            <p>ML Algorithms</p>
+          </div>
+
+          <div className="stat-card">
+            <h2>8</h2>
+            <p>Input Features</p>
+          </div>
+
+        </div>
+
+      </section>
+
+      <section className="prediction" id="prediction">
+
+        <h2>Diabetes Risk Assessment</h2>
+
+        <p>Enter the health parameters below.</p>
 
         <form onSubmit={handleSubmit}>
 
-          <div className="form-grid">
+          <div className="input-grid">
 
-            {Object.entries(fields).map(([key, label]) => (
+            <div className="input-group">
+              <label>Gender</label>
 
-              <div className="field" key={key}>
+              <select
+                name="gender"
+                value={form.gender}
+                onChange={handleChange}
+              >
+                <option value="Female">Female</option>
+                <option value="Male">Male</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
 
-                <label htmlFor={key}>{label}</label>
+            <div className="input-group">
+              <label>Age (years)</label>
 
-                <input
-                  id={key}
-                  type="number"
-                  name={key}
-                  value={form[key]}
-                  onChange={handleChange}
-                  min={key === "Age" ? 21 : 0}
-                  step={
-                    key === "Age" || key === "Pregnancies"
-                      ? 1 : "any"
-                  }
-                  placeholder={`Enter ${label}`}
-                  required
-                />
+              <input
+                type="number"
+                name="age"
+                value={form.age}
+                onChange={handleChange}
+                min="0"
+                max="120"
+                step="any"
+                required
+              />
+            </div>
 
-              </div>
+            <div className="input-group">
+              <label>Hypertension</label>
 
-            ))}
+              <select
+                name="hypertension"
+                value={form.hypertension}
+                onChange={handleChange}
+              >
+                <option value="0">No</option>
+                <option value="1">Yes</option>
+              </select>
+            </div>
+
+            <div className="input-group">
+              <label>Heart Disease</label>
+
+              <select
+                name="heart_disease"
+                value={form.heart_disease}
+                onChange={handleChange}
+              >
+                <option value="0">No</option>
+                <option value="1">Yes</option>
+              </select>
+            </div>
+
+            <div className="input-group">
+              <label>Smoking History</label>
+
+              <select
+                name="smoking_history"
+                value={form.smoking_history}
+                onChange={handleChange}
+              >
+                <option value="never">Never</option>
+                <option value="current">Current</option>
+                <option value="former">Former</option>
+                <option value="ever">Ever</option>
+                <option value="not current">
+                  Not Current
+                </option>
+                <option value="No Info">
+                  No Information
+                </option>
+              </select>
+            </div>
+
+            <div className="input-group">
+              <label>BMI (kg/m²)</label>
+
+              <input
+                type="number"
+                name="bmi"
+                value={form.bmi}
+                onChange={handleChange}
+                min="0.01"
+                step="any"
+                required
+              />
+            </div>
+
+            <div className="input-group">
+              <label>HbA1c Level (%)</label>
+
+              <input
+                type="number"
+                name="HbA1c_level"
+                value={form.HbA1c_level}
+                onChange={handleChange}
+                min="0.01"
+                step="any"
+                required
+              />
+            </div>
+
+            <div className="input-group">
+              <label>Blood Glucose Level (mg/dL)</label>
+
+              <input
+                type="number"
+                name="blood_glucose_level"
+                value={form.blood_glucose_level}
+                onChange={handleChange}
+                min="1"
+                step="any"
+                required
+              />
+            </div>
 
           </div>
 
-          <button type="submit" disabled={loading}>
-            {loading
-              ? "Analyzing..."
-              : "Analyze Diabetes Risk"}
-          </button>
+          <div className="button-group">
+
+            <button
+              type="button"
+              onClick={loadSample}
+              disabled={loading}
+            >
+              Load Sample Data
+            </button>
+
+            <button
+              type="button"
+              onClick={resetForm}
+              disabled={loading}
+            >
+              Reset
+            </button>
+
+            <button type="submit" disabled={loading}>
+              {loading
+                ? "Analyzing..."
+                : "Analyze Diabetes Risk"}
+            </button>
+
+          </div>
 
         </form>
 
@@ -158,47 +312,70 @@ function App() {
 
         {result && (
 
-          <section className="results">
+          <div className="results">
 
-            <div className="result-card">
+            <h2>Prediction Results</h2>
 
-              <h3>Gaussian Naive Bayes</h3>
+            <div className="model-grid">
 
-              <p className={
-                result.GNB === 1 ? "high" : "low"
-              }>
-                {result.GNB_Result}
-              </p>
+              <div className="model-card">
+
+                <h3>Gaussian Naive Bayes</h3>
+
+                <div className={
+                  result.GNB === 1
+                    ? "high-risk"
+                    : "low-risk"
+                }>
+                  {result.GNB_Result}
+                </div>
+
+              </div>
+
+              <div className="model-card">
+
+                <h3>Artificial Neural Network</h3>
+
+                <div className={
+                  result.ANN === 1
+                    ? "high-risk"
+                    : "low-risk"
+                }>
+                  {result.ANN_Result}
+                </div>
+
+              </div>
 
             </div>
 
-            <div className="result-card">
+            <p className="disclaimer">
+              {result.disclaimer}
+            </p>
 
-              <h3>Artificial Neural Network</h3>
-
-              <p className={
-                result.ANN === 1 ? "high" : "low"
-              }>
-                {result.ANN_Result}
-              </p>
-
-            </div>
-
-          </section>
+          </div>
 
         )}
-      
+
+      </section>
+
+      <div id="performance">
         <Performance />
-<About />
+      </div>
 
-        <footer>
-          Educational prototype only. Use sample data.
-          This model is not a medical diagnosis or
-          validated future-risk calculator.
-        </footer>
+      <div id="about">
+        <About />
+      </div>
 
-      </main>
-    </>
+      <footer>
+        <p>PredictX 2.0 | AIML Mini Project</p>
+
+        <p>
+          Educational purposes only.
+          Not a medical diagnosis.
+        </p>
+      </footer>
+
+    </div>
   );
 }
 
